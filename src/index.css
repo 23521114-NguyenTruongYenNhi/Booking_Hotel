@@ -3,6 +3,15 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+/* Ẩn thanh cuộn cho toàn bộ trình duyệt nhưng vẫn cho phép cuộn */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+}
 
 * {
     font-family: 'Inter', sans-serif;

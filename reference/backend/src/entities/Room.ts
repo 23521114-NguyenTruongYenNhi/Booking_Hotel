@@ -13,12 +13,10 @@ export class Room {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ name: 'room_number', unique: true })
+    @Column({ name: 'room_number', unique: true, length: 20 })
     roomNumber: string;
 
-    @Column({ name: 'room_type_id' })
-    roomTypeId: string;
-
+    // Ràng buộc với RoomType để lấy giá basePrice đã cập nhật ở trên
     @ManyToOne(() => RoomType)
     @JoinColumn({ name: 'room_type_id' })
     roomType: RoomType;
@@ -29,6 +27,7 @@ export class Room {
     @Column({
         type: 'enum',
         enum: RoomStatus,
+        enumName: 'room_status',
         default: RoomStatus.AVAILABLE
     })
     status: RoomStatus;

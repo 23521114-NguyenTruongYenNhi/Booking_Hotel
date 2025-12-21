@@ -1,7 +1,7 @@
-﻿import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+﻿import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, ManyToMany, JoinTable } from 'typeorm';
 import { Customer } from './Customer';
 import { Room } from './Room';
-import { User } from './User';
+import { Service } from './Service'; 
 
 export enum BookingStatus {
     PENDING = 'pending',
@@ -19,19 +19,53 @@ export class Booking {
     @Column({ name: 'booking_code', unique: true })
     bookingCode: string;
 
-    @Column({ name: 'customer_id' })
-    customerId: string;
+    // --- FIX: SNAPSHOT FIELDS FOR ACCURATE GUEST INFO ---
+    @Column({ name: 'full_name', nullable: true })
+    fullName: string; // Tên khách thực tế cho chuyến đi này
+
+    @Column({ nullable: true })
+    email: string;
+
+    @Column({ nullable: true })
+    phone: string;
+
+    @Column({ name: 'citizen_id', nullable: true })
+    citizenId: string;
+    // ---------------------------------------------------
 
     @ManyToOne(() => Customer)
     @JoinColumn({ name: 'customer_id' })
     customer: Customer;
 
-    @Column({ name: 'room_id' })
-    roomId: string;
-
     @ManyToOne(() => Room)
     @JoinColumn({ name: 'room_id' })
     room: Room;
+
+    @Column({ name: 'num_guests', type: 'int', default: 1 })
+    numGuests: number;
+
+    @ManyToMany(() => Service)
+    @JoinTable({
+        name: "booking_services",
+        joinColumn: { name: "booking_id", referencedColumnName: "id" },
+        inverseJoinColumn: { name: "service_id", referencedColumnName: "id" }
+    })
+    services: Service[]; 
+
+    @Column({ name: 'promo_code', nullable: true })
+    promoCode: string;
+
+    @Column({ name: 'discount_amount', type: 'decimal', precision: 15, scale: 0, default: 0 })
+    discountAmount: number;
+
+    @Column({ name: 'discount_value', type: 'decimal', precision: 15, scale: 0, nullable: true })
+    discountValue: number;
+
+    @Column({ name: 'discount_type', nullable: true })
+    discountType: string;
+
+    @Column({ name: 'special_requests', nullable: true, type: 'text' })
+    specialRequests: string;
 
     @Column({ name: 'check_in_date', type: 'date' })
     checkInDate: Date;
@@ -39,44 +73,21 @@ export class Booking {
     @Column({ name: 'check_out_date', type: 'date' })
     checkOutDate: Date;
 
-    @Column({ name: 'num_guests', default: 1 })
-    numGuests: number;
-
-    @Column({
-        type: 'enum',
-        enum: BookingStatus,
-        default: BookingStatus.PENDING
-    })
+    @Column({ type: 'enum', enum: BookingStatus, default: BookingStatus.PENDING })
     status: BookingStatus;
 
-    @Column({ name: 'total_price', type: 'decimal', precision: 10, scale: 2 })
+    @Column({ name: 'total_price', type: 'decimal', precision: 15, scale: 0 })
     totalPrice: number;
 
-    @Column({ name: 'special_requests', nullable: true, type: 'text' })
-    specialRequests: string;
+    @Column({ name: 'extra_fee', type: 'decimal', precision: 15, scale: 0, default: 0 })
+    extraFee: number;
 
-    @Column({ name: 'created_by_user_id', nullable: true })
-    createdByUserId: string;
-
-    @ManyToOne(() => User, { nullable: true })
-    @JoinColumn({ name: 'created_by_user_id' })
-    createdBy: User;
+    @Column({ name: 'source', default: 'online' })
+    source: string;
 
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;
 
     @UpdateDateColumn({ name: 'updated_at' })
     updatedAt: Date;
-
-    @Column({ name: 'checked_in_at', nullable: true })
-    checkedInAt: Date;
-
-    @Column({ name: 'checked_out_at', nullable: true })
-    checkedOutAt: Date;
-
-    @Column({ name: 'cancelled_at', nullable: true })
-    cancelledAt: Date;
-
-    @Column({ name: 'cancellation_reason', nullable: true, type: 'text' })
-    cancellationReason: string;
 }

@@ -1,121 +1,176 @@
-﻿// src/pages/ManagerDashboard.tsx
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+﻿import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
-import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
-import { DollarSign, Users, Calendar, TrendingUp, Hotel, BedDouble, ClipboardList, Tag, LogOut } from 'lucide-react';
+import { 
+    LogOut, ArrowUpRight, CheckCircle2, RefreshCcw, 
+    History, Tag, Users, BarChart3, Hotel, CalendarDays, Briefcase 
+} from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
+import { api } from '../api';
 
 const ManagerDashboard: React.FC = () => {
     const navigate = useNavigate();
-    const { user, logout } = useAuthStore();
+    const { logout, user } = useAuthStore();
+    const [reports, setReports] = useState<any[]>([]);
+    const [loading, setLoading] = useState(false);
 
-    // Mock Data (English)
-    const revenueData = [
-        { name: 'Mon', revenue: 4000000, bookings: 4 },
-        { name: 'Tue', revenue: 3000000, bookings: 3 },
-        { name: 'Wed', revenue: 2000000, bookings: 2 },
-        { name: 'Thu', revenue: 2780000, bookings: 3 },
-        { name: 'Fri', revenue: 1890000, bookings: 2 },
-        { name: 'Sat', revenue: 6390000, bookings: 8 },
-        { name: 'Sun', revenue: 5490000, bookings: 6 },
-    ];
+    // Lấy dữ liệu báo cáo bảo trì từ hệ thống
+    const fetchMaintenance = async () => {
+        setLoading(true);
+        try {
+            const data = await api.getMaintenanceReports();
+            setReports(Array.isArray(data) ? data : []);
+        } catch (e) {
+            setReports([]);
+        } finally {
+            setLoading(false);
+        }
+    };
 
-    const stats = [
-        { title: 'Total Revenue', value: '145.2M', icon: DollarSign },
-        { title: 'New Bookings', value: '84', icon: Calendar },
-        { title: 'Occupancy Rate', value: '78%', icon: Hotel },
-        { title: 'New Guests', value: '32', icon: Users },
-    ];
+    useEffect(() => { fetchMaintenance(); }, []);
 
-    const MenuItem = ({ to, icon: Icon, label }: any) => (
-        <Link to={to} className="flex flex-col items-center justify-center p-6 bg-white border border-stone-100 shadow-sm hover:shadow-md hover:border-amber-200 transition group">
-            <Icon className="w-6 h-6 text-zinc-400 group-hover:text-amber-600 mb-3 transition" />
-            <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 group-hover:text-zinc-900">{label}</span>
-        </Link>
+    // Chỉ lọc ra những báo cáo đã được giải quyết (Resolved)
+    const resolutionHistory = useMemo(() => 
+        reports.filter(r => r.status === 'resolved'), [reports]
     );
 
     return (
-        <div className="min-h-screen bg-stone-50 font-sans text-zinc-900">
-            {/* --- HEADER --- */}
-            <header className="bg-zinc-900 text-white px-8 py-4 flex justify-between items-center sticky top-0 z-50 shadow-md">
-                <div className="flex items-center gap-4">
+        <div className="min-h-screen bg-[#FDFDFD] font-sans text-zinc-900 selection:bg-amber-100 no-scrollbar">
+            {/* === DARK EXECUTIVE HEADER === */}
+            <header className="bg-zinc-950 text-white px-10 py-5 flex justify-between items-center sticky top-0 z-50 shadow-xl">
+                <div className="flex items-center gap-8 text-left">
                     <BrandLogo variant="light" size="sm" />
-                    <div className="h-8 w-px bg-zinc-700"></div>
-                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-400">Executive Portal</span>
+                    <div className="hidden md:block h-6 w-px bg-white/10"></div>
+                    <div className="hidden md:flex flex-col">
+                        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-amber-500 leading-none">Executive Suite</p>
+                        <p className="text-[11px] text-zinc-500 font-medium mt-1.5 italic">Ruby Heritage Collection</p>
+                    </div>
                 </div>
+                
                 <div className="flex items-center gap-6">
                     <div className="text-right hidden sm:block">
-                        <p className="text-xs font-bold uppercase tracking-wide text-white">{user?.fullName}</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest">{user?.fullName || 'Administrator'}</p>
+                        <p className="text-[9px] text-zinc-500 uppercase tracking-tighter">General Manager</p>
                     </div>
-                    <button onClick={() => { logout(); navigate('/'); }} className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:text-white transition flex items-center">
-                        <LogOut className="w-4 h-4 mr-2" /> Exit
+                    <button 
+                        onClick={() => { logout(); navigate('/login'); }} 
+                        className="p-2.5 hover:bg-rose-500/10 hover:text-rose-500 transition-all rounded-full border border-white/5"
+                    >
+                        <LogOut className="w-4 h-4" />
                     </button>
                 </div>
             </header>
 
-            <main className="max-w-7xl mx-auto px-6 py-12">
-                <div className="mb-12">
-                    <h1 className="text-3xl font-serif text-zinc-900 mb-2">Dashboard Overview</h1>
-                    <p className="text-zinc-500 font-light text-sm">Real-time insights and management tools.</p>
+            <main className="max-w-[1400px] mx-auto px-10 py-20 animate-in fade-in duration-700">
+                {/* === SECTION 1: ADMINISTRATIVE MODULES === */}
+                <div className="text-left mb-16 border-l-4 border-amber-500 pl-8">
+                    <h1 className="text-4xl md:text-5xl font-serif italic text-zinc-900 mb-2 tracking-tight">Executive Control</h1>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.5em] text-zinc-400">Strategic Hotel Administration Panel</p>
                 </div>
 
-                {/* --- STATS --- */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
-                    {stats.map((stat, idx) => (
-                        <div key={idx} className="bg-white p-6 border-t-4 border-amber-600 shadow-sm">
-                            <div className="flex justify-between items-start mb-2">
-                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">{stat.title}</span>
-                                <stat.icon className="w-4 h-4 text-zinc-300" />
-                            </div>
-                            <h3 className="text-3xl font-serif text-zinc-900">{stat.value}</h3>
-                        </div>
-                    ))}
+                {/* Grid layout adjusted for 6 modules to be symmetrical */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-24">
+                    <QuickLink to="/staff/reservations" label="Front Office" sub="Operations Console" icon={Briefcase} />
+                    <QuickLink to="/manager/staff" label="Human Resources" sub="Personnel & Rosters" icon={Users} />
+                    <QuickLink to="/manager/reports" label="Business Intelligence" sub="Revenue Analytics" icon={BarChart3} />
+                    <QuickLink to="/manager/pricing" label="Asset Inventory" sub="Yield Management" icon={Hotel} />
+                    <QuickLink to="/manager/schedule" label="Shift Rostering" sub="Staff Attendance" icon={CalendarDays} />
+                    
+                    {/* NEW: Promotions Module linked to Marketing and Yield strategies */}
+                    <QuickLink 
+                        to="/manager/promotions" 
+                        label="Marketing & Offers" 
+                        sub="Promotional Campaigns" 
+                        icon={Tag}
+                        highlight
+                    />
                 </div>
 
-                {/* --- QUICK ACTIONS --- */}
-                <div className="mb-12">
-                    <h2 className="text-lg font-serif mb-6 border-b border-stone-200 pb-4">Management Console</h2>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                        <MenuItem to="/staff/reservations" icon={ClipboardList} label="Bookings" />
-                        <MenuItem to="/staff/rooms" icon={BedDouble} label="Room Map" />
-                        <MenuItem to="/manager/staff" icon={Users} label="HR / Staff" />
-                        <MenuItem to="/manager/reports" icon={TrendingUp} label="Analytics" />
-                        <MenuItem to="/manager/pricing" icon={DollarSign} label="Pricing" />
-                        <MenuItem to="/manager/promotions" icon={Tag} label="Campaigns" />
+                {/* === SECTION 2: RESOLUTION ARCHIVE (BẢNG LỊCH SỬ FORMAL) === */}
+                <section className="space-y-8">
+                    <div className="flex justify-between items-end border-b border-zinc-100 pb-4 text-left">
+                        <div>
+                            <h2 className="text-2xl font-serif italic text-zinc-900">Resolution Archive</h2>
+                            <p className="text-[9px] font-black uppercase tracking-[0.4em] text-zinc-300 mt-2 flex items-center gap-2">
+                                <History className="w-3 h-3" /> Historical Maintenance Registry
+                            </p>
+                        </div>
+                        <button onClick={fetchMaintenance} className="p-2 text-zinc-400 hover:text-zinc-900 transition-colors">
+                            <RefreshCcw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
+                        </button>
                     </div>
-                </div>
 
-                {/* --- CHARTS --- */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <div className="bg-white p-8 shadow-sm border border-stone-100">
-                        <h3 className="text-lg font-serif mb-6">Weekly Revenue</h3>
-                        <div className="h-64 text-xs font-sans">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={revenueData}>
-                                    <XAxis dataKey="name" tickLine={false} axisLine={false} />
-                                    <Tooltip cursor={{ fill: '#f5f5f4' }} contentStyle={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-                                    <Bar dataKey="revenue" fill="#18181b" barSize={30} />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </div>
+                    <div className="bg-white border border-zinc-100 shadow-sm overflow-hidden">
+                        <table className="w-full text-left">
+                            <thead className="bg-zinc-50 border-b border-zinc-100 text-[9px] font-black uppercase tracking-[0.2em] text-zinc-400">
+                                <tr>
+                                    <th className="px-8 py-5">Asset Unit</th>
+                                    <th className="px-8 py-5">Task Description</th>
+                                    <th className="px-8 py-5">Completion Date</th>
+                                    <th className="px-8 py-5 text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-zinc-50 text-[11px] text-zinc-600">
+                                {resolutionHistory.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={4} className="py-20 text-center italic text-zinc-300 tracking-[0.2em] uppercase font-bold">
+                                            Registry Empty
+                                        </td>
+                                    </tr>
+                                ) : resolutionHistory.slice(0, 10).map(report => (
+                                    <tr key={report.id} className="hover:bg-zinc-50/50 transition-colors">
+                                        <td className="px-8 py-6 font-black text-zinc-900 uppercase tracking-tighter">
+                                            Room {report.room?.roomNumber || '—'}
+                                        </td>
+                                        <td className="px-8 py-6 italic font-light">
+                                            "{report.issueDescription}"
+                                        </td>
+                                        <td className="px-8 py-6 font-mono text-zinc-400">
+                                            {new Date(report.updatedAt || report.reportedAt).toLocaleDateString('en-GB')}
+                                        </td>
+                                        <td className="px-8 py-6 text-right">
+                                            <span className="inline-flex items-center gap-1.5 text-emerald-600/70 font-black uppercase tracking-tighter italic">
+                                                <CheckCircle2 className="w-3 h-3" /> Restored
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
-                    <div className="bg-white p-8 shadow-sm border border-stone-100">
-                        <h3 className="text-lg font-serif mb-6">Occupancy Trend</h3>
-                        <div className="h-64 text-xs font-sans">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <LineChart data={revenueData}>
-                                    <XAxis dataKey="name" tickLine={false} axisLine={false} />
-                                    <Tooltip contentStyle={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-                                    <Line type="monotone" dataKey="bookings" stroke="#d97706" strokeWidth={2} dot={{ r: 4, fill: '#d97706' }} />
-                                </LineChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </div>
-                </div>
+                </section>
+
+                <footer className="mt-20 pt-8 border-t border-zinc-100 flex justify-between items-center text-[9px] font-bold uppercase tracking-[0.3em] text-zinc-300">
+                    <span>System Status: Operational</span>
+                    <span>© 2025 Ruby Luxury Group</span>
+                </footer>
             </main>
         </div>
     );
 };
+
+interface QuickLinkProps {
+    to: string;
+    label: string;
+    sub: string;
+    icon: any;
+    highlight?: boolean;
+}
+
+const QuickLink = ({ to, label, sub, icon: Icon, highlight }: QuickLinkProps) => (
+    <Link to={to} className={`group bg-white p-8 border ${highlight ? 'border-amber-100 bg-amber-50/30' : 'border-zinc-100'} hover:border-zinc-950 transition-all duration-500 relative overflow-hidden text-left flex flex-col justify-between min-h-[180px]`}>
+        <div className="relative z-10">
+            <div className="mb-4 text-zinc-300 group-hover:text-amber-600 transition-colors duration-300">
+                <Icon className="w-5 h-5" />
+            </div>
+            <h3 className="text-[11px] font-black uppercase tracking-[0.3em] text-zinc-900 group-hover:text-amber-600 transition-colors mb-2 leading-none duration-300">{label}</h3>
+            <p className="text-[9px] text-zinc-400 font-medium uppercase tracking-widest opacity-80 duration-300 group-hover:text-zinc-600">{sub}</p>
+        </div>
+        <div className="relative z-10 flex justify-end">
+            <ArrowUpRight className="w-3.5 h-3.5 text-zinc-200 group-hover:text-zinc-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-500" />
+        </div>
+        <div className={`absolute bottom-0 left-0 h-0.5 w-0 ${highlight ? 'bg-amber-500' : 'bg-zinc-950'} group-hover:w-full transition-all duration-700 ease-out`}></div>
+    </Link>
+);
 
 export default ManagerDashboard;

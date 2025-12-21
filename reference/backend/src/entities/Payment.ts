@@ -11,7 +11,8 @@ export enum PaymentStatus {
 export enum PaymentMethod {
     ONLINE = 'online',
     CASH = 'cash',
-    CARD = 'card'
+    CARD = 'card',
+    TRANSFER = 'transfer' // Thêm 'transfer' để khớp với logic ReservationsPage
 }
 
 @Entity('payments')
@@ -26,7 +27,8 @@ export class Payment {
     @JoinColumn({ name: 'booking_id' })
     booking: Booking;
 
-    @Column({ type: 'decimal', precision: 10, scale: 2 })
+    // --- Cập nhật: Tiền thanh toán chuẩn VND ---
+    @Column({ type: 'decimal', precision: 15, scale: 0 })
     amount: number;
 
     @Column({
@@ -52,7 +54,8 @@ export class Payment {
     @Column({ name: 'payment_date', nullable: true })
     paymentDate: Date;
 
-    @Column({ name: 'refund_amount', type: 'decimal', precision: 10, scale: 2, default: 0 })
+    // --- Cập nhật: Tiền hoàn trả chuẩn VND ---
+    @Column({ name: 'refund_amount', type: 'decimal', precision: 15, scale: 0, default: 0 })
     refundAmount: number;
 
     @Column({ name: 'refund_date', nullable: true })
